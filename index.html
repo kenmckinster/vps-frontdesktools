@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPS Staff Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & scope ── */
+#vps-dash *{box-sizing:border-box;margin:0;padding:0}
+#vps-dash{
+  --bg0:#0e0e0e;
+  --bg1:#161616;
+  --bg2:#1f1f1f;
+  --bg3:#2a2a2a;
+  --border:#2e2e2e;
+  --border-hi:#3d3d3d;
+  --text:#f0f0f0;
+  --text-muted:#888;
+  --text-dim:#555;
+  --accent:#ff5500;
+  --accent-dim:rgba(255,85,0,0.12);
+  --accent-dim2:rgba(255,85,0,0.07);
+  --warn-bg:rgba(255,180,0,0.1);
+  --warn-text:#ffb400;
+  --danger-bg:rgba(255,85,0,0.12);
+  --danger-text:#ff6a1a;
+  --success-bg:rgba(40,200,100,0.1);
+  --success-text:#36c26a;
+  --info-bg:rgba(50,140,255,0.1);
+  --info-text:#5aa8ff;
+  font-family:'Barlow',sans-serif;
+  background:var(--bg0);
+  color:var(--text);
+  border-radius:10px;
+  overflow:hidden;
+  max-width:760px;
+  margin:0 auto;
+  border:1px solid var(--border);
+}
+
+/* ── Tabs ── */
+#vps-dash .tabs{
+  display:flex;
+  background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+#vps-dash .tabs::-webkit-scrollbar{display:none}
+#vps-dash .tab{
+  padding:13px 18px;
+  font-family:'Barlow',sans-serif;
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:0.03em;
+  color:var(--text-muted);
+  background:none;
+  border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color 0.15s,border-color 0.15s;
+  margin-bottom:-1px;
+}
+#vps-dash .tab:hover{color:var(--text)}
+#vps-dash .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── Panel wrapper ── */
+#vps-dash .panel{display:none;padding:20px}
+#vps-dash .panel.active{display:block}
+
+/* ── Form elements ── */
+#vps-dash label{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  display:block;
+  margin-bottom:7px;
+}
+#vps-dash select{
+  width:100%;
+  background:var(--bg2);
+  border:1px solid var(--border-hi);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  font-size:14px;
+  padding:9px 12px;
+  border-radius:6px;
+  margin-bottom:16px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  cursor:pointer;
+  transition:border-color 0.15s;
+}
+#vps-dash select:focus{outline:none;border-color:var(--accent)}
+#vps-dash select option{background:#1f1f1f;color:var(--text)}
+
+/* ── Result cards ── */
+#vps-dash .rcard{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px 18px;
+  margin-top:4px;
+}
+#vps-dash .rlabel{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  margin-bottom:4px;
+  font-family:'DM Mono',monospace;
+}
+#vps-dash .rvalue{
+  font-size:15px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:2px;
+}
+#vps-dash .rsub{
+  font-size:13px;
+  color:var(--text-muted);
+  line-height:1.6;
+}
+#vps-dash .rdivider{
+  border:none;
+  border-top:1px solid var(--border);
+  margin:14px 0;
+}
+
+/* ── Tags ── */
+#vps-dash .tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:500;
+  padding:3px 9px;
+  border-radius:4px;
+  margin-top:8px;
+  margin-right:4px;
+  font-family:'DM Mono',monospace;
+}
+#vps-dash .tag-warn{background:var(--warn-bg);color:var(--warn-text)}
+#vps-dash .tag-danger{background:var(--danger-bg);color:var(--danger-text)}
+#vps-dash .tag-success{background:var(--success-bg);color:var(--success-text)}
+#vps-dash .tag-info{background:var(--info-bg);color:var(--info-text)}
+#vps-dash .tag-accent{background:var(--accent-dim);color:var(--accent)}
+
+/* ── Team cards ── */
+#vps-dash .tcard{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+#vps-dash .avatar{
+  width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;flex-shrink:0;
+  font-family:'DM Mono',monospace;
+}
+#vps-dash .av-orange{background:var(--accent-dim);color:var(--accent)}
+#vps-dash .av-green{background:var(--success-bg);color:var(--success-text)}
+#vps-dash .av-amber{background:var(--warn-bg);color:var(--warn-text)}
+#vps-dash .av-blue{background:var(--info-bg);color:var(--info-text)}
+#vps-dash .crow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#vps-dash .cname{font-size:14px;font-weight:600;color:var(--text)}
+#vps-dash .crole{font-size:12px;color:var(--text-muted);margin-top:1px}
+#vps-dash .cdetail{font-size:12px;color:var(--text-muted);margin-top:3px}
+#vps-dash a.clink{color:var(--info-text);text-decoration:none;font-size:13px}
+#vps-dash a.clink:hover{color:var(--accent)}
+#vps-dash .also-label{font-size:11px;color:var(--text-dim);margin-bottom:6px;font-family:'DM Mono',monospace;letter-spacing:0.05em}
+
+/* ── Filter buttons ── */
+#vps-dash .filter-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+#vps-dash .fbtn{
+  padding:5px 13px;
+  font-size:12px;
+  font-weight:500;
+  border:1px solid var(--border-hi);
+  border-radius:4px;
+  background:none;
+  cursor:pointer;
+  color:var(--text-muted);
+  font-family:'Barlow',sans-serif;
+  transition:all 0.12s;
+}
+#vps-dash .fbtn:hover{color:var(--text);border-color:var(--text-dim)}
+#vps-dash .fbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── App list ── */
+#vps-dash .app-row{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+}
+#vps-dash .app-row:last-child{border-bottom:none}
+#vps-dash .adot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;margin-top:5px;
+}
+#vps-dash .aname{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+#vps-dash .arec{font-size:13px;color:var(--text-muted)}
+#vps-dash .aalt{font-size:12px;color:var(--text-dim);margin-top:2px}
+
+/* ── Spec grid ── */
+#vps-dash .spec-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;margin-top:12px;
+}
+#vps-dash .scell{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px 12px;
+}
+#vps-dash .spec-header{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:8px;margin-bottom:2px;
+}
+
+/* ── VPS product link ── */
+#vps-dash a.vpslink{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--accent);text-decoration:none;
+  font-size:13px;font-weight:500;margin-top:4px;
+}
+#vps-dash a.vpslink:hover{opacity:0.8}
+#vps-dash a.vpslink::after{content:'↗';font-size:11px}
+
+/* ── Empty state ── */
+#vps-dash .empty{padding:32px;text-align:center;color:var(--text-dim);font-size:14px}
+</style>
+
+<div id="vps-dash">
+
+  <div class="tabs" id="vps-tabs">
+    <button class="tab active" onclick="vpsTab('ink')">Ink compatibility</button>
+    <button class="tab" onclick="vpsTab('route')">Team routing</button>
+    <button class="tab" onclick="vpsTab('app')">Application reference</button>
+    <button class="tab" onclick="vpsTab('spec')">Printer specs</button>
+  </div>
+
+  <!-- INK PANEL -->
+  <div class="panel active" id="vps-panel-ink">
+    <label>Select a printer model</label>
+    <select id="vps-ink-sel" onchange="vpsInk()">
+      <option value="">— choose a printer —</option>
+      <optgroup label="Roland">
+        <option value="vg4">Roland TrueVIS VG4-540 / VG4-640</option>
+        <option value="xg640">Roland TrueVIS XG-640</option>
+        <option value="xp640">Roland TrueVIS XP-640</option>
+        <option value="ap640">Roland TrueVIS AP-640 (Latex)</option>
+        <option value="ty300i">Roland TrueVIS TY-300i (DTF)</option>
+        <option value="by20">Roland BY-20 (DTF)</option>
+      </optgroup>
+      <optgroup label="Epson">
+        <option value="s40600">Epson SureColor S40600</option>
+        <option value="s60600">Epson SureColor S60600</option>
+        <option value="s80600">Epson SureColor S80600</option>
+        <option value="f2270">Epson SureColor F2270 (DTG/DTF)</option>
+      </optgroup>
+      <optgroup label="Mimaki">
+        <option value="cjv330">Mimaki CJV330-130 / CJV330-160</option>
+        <option value="jv330">Mimaki JV330-130 / JV330-160</option>
+        <option value="ts55">Mimaki TS55-1800</option>
+        <option value="ujf3042">Mimaki UJF-3042 MkII e</option>
+      </optgroup>
+      <optgroup label="Audley">
+        <option value="audley-dtf-entry">Audley DTF Entry (i3200)</option>
+        <option value="audley-dtf-mid">Audley DTF Mid-Range</option>
+        <option value="audley-2513">Audley 2513 UV Flatbed</option>
+        <option value="audley-9060">Audley 9060 UV Flatbed</option>
+        <option value="audley-uvdtf-24">Audley 8073-3 24" UV DTF</option>
+        <option value="audley-uvdtf-13">Audley 13" UV DTF</option>
+      </optgroup>
+    </select>
+    <div id="vps-ink-result"></div>
+  </div>
+
+  <!-- ROUTING PANEL -->
+  <div class="panel" id="vps-panel-route">
+    <label>What does the customer need?</label>
+    <select id="vps-route-sel" onchange="vpsRoute()">
+      <option value="">— select the customer's need —</option>
+      <option value="sales-new">Buy a new printer or equipment</option>
+      <option value="sales-quote">Get a quote or pricing info</option>
+      <option value="sales-demo">Schedule an in-person demo</option>
+      <option value="sales-finance">Financing / payment options</option>
+      <option value="service-repair">Printer repair or service call</option>
+      <option value="service-trouble">Troubleshooting a printer issue</option>
+      <option value="service-maint">Preventive maintenance</option>
+      <option value="color-icc">ICC profiling / color calibration</option>
+      <option value="color-rip">RIP software setup or training</option>
+      <option value="color-design">Design software / file prep help</option>
+      <option value="ink-order">Order ink or supplies</option>
+      <option value="media-order">Order vinyl or media</option>
+    </select>
+    <div id="vps-route-result"></div>
+  </div>
+
+  <!-- APPLICATION PANEL -->
+  <div class="panel" id="vps-panel-app">
+    <div class="filter-row" id="vps-app-filters">
+      <button class="fbtn on" onclick="vpsAppFilter('all',this)">All</button>
+      <button class="fbtn" onclick="vpsAppFilter('eco-solvent',this)">Eco-solvent</button>
+      <button class="fbtn" onclick="vpsAppFilter('dtf',this)">DTF / apparel</button>
+      <button class="fbtn" onclick="vpsAppFilter('uv',this)">UV / rigid</button>
+      <button class="fbtn" onclick="vpsAppFilter('finishing',this)">Finishing</button>
+      <button class="fbtn" onclick="vpsAppFilter('sub',this)">Sublimation</button>
+    </div>
+    <div id="vps-app-list"></div>
+  </div>
+
+  <!-- SPEC PANEL -->
+  <div class="panel" id="vps-panel-spec">
+    <label>Select a printer model</label>
+    <select id="vps-spec-sel" onchange="vpsSpec()">
+      <option value="">— choose a printer —</option>
+      <optgroup label="Roland — Eco-Solvent">
+        <option value="vg4-540">Roland TrueVIS VG4-540</option>
+        <option value="vg4-640">Roland TrueVIS VG4-640</option>
+        <option value="xg640">Roland TrueVIS XG-640</option>
+        <option value="xp640">Roland TrueVIS XP-640</option>
+        <option value="ap640">Roland TrueVIS AP-640 (Latex)</option>
+      </optgroup>
+      <optgroup label="Roland — DTF">
+        <option value="ty300i">Roland TrueVIS TY-300i</option>
+        <option value="by20">Roland BY-20</option>
+      </optgroup>
+      <optgroup label="Epson — Eco-Solvent">
+        <option value="s40600">Epson SureColor S40600</option>
+        <option value="s60600">Epson SureColor S60600</option>
+        <option value="s80600">Epson SureColor S80600</option>
+      </optgroup>
+      <optgroup label="Epson — DTG/DTF">
+        <option value="f2270">Epson SureColor F2270</option>
+      </optgroup>
+      <optgroup label="Mimaki">
+        <option value="cjv330-130">Mimaki CJV330-130</option>
+        <option value="cjv330-160">Mimaki CJV330-160</option>
+        <option value="jv330-130">Mimaki JV330-130</option>
+        <option value="jv330-160">Mimaki JV330-160</option>
+        <option value="ts55">Mimaki TS55-1800</option>
+        <option value="ujf3042">Mimaki UJF-3042 MkII e</option>
+      </optgroup>
+      <optgroup label="Audley — DTF">
+        <option value="aud-dtf-entry">Audley DTF Entry (i3200)</option>
+        <option value="aud-dtf-mid">Audley DTF Mid-Range</option>
+      </optgroup>
+      <optgroup label="Audley — UV Flatbed">
+        <option value="aud-2513">Audley 2513 UV Flatbed</option>
+        <option value="aud-9060">Audley 9060 UV Flatbed</option>
+      </optgroup>
+      <optgroup label="Audley — UV DTF">
+        <option value="aud-uvdtf-24">Audley 8073-3 24" UV DTF</option>
+        <option value="aud-uvdtf-13">Audley 13" UV DTF</option>
+      </optgroup>
+    </select>
+    <div id="vps-spec-result"></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+var INK={
+  vg4:{ink:"TR3 Eco-Solvent",colors:"CMYK + LC + LM + Light Black + Orange + Green + Red + White",note:"Primary eco-solvent recommendation. TR3 ink only — not interchangeable with TH ink.",warn:true},
+  xg640:{ink:"TR3 Eco-Solvent",colors:"CMYK + LC + LM + Light Black + White",note:"Fastest Roland eco-solvent. TR3 ink only.",warn:true},
+  xp640:{ink:"TH Ink",colors:"CMYK + extended",note:"TH ink ONLY — NOT interchangeable with TR3 ink used in VG4 / XG-640.",warn:true},
+  ap640:{ink:"TrueVIS Latex Ink",colors:"Water-based latex",note:"Low VOC, odorless. No lamination needed for many indoor applications.",warn:false},
+  ty300i:{ink:"S-PG / S-PG2 DTF Series",colors:"CMYK + White",note:"Professional DTF ink. Roland quality and support.",warn:true},
+  by20:{ink:"S-PG / S-PG2 DTF Series",colors:"CMYK + White",note:"Same DTF ink series as TY-300i.",warn:true},
+  s40600:{ink:"UltraChrome GS3 Eco-Solvent",colors:"CMYK (4-color)",note:"Entry-level Epson eco-solvent. 4-color CMYK only.",warn:true},
+  s60600:{ink:"UltraChrome GS3 Eco-Solvent",colors:"CMYK + CMYK (dual 8-color)",note:"Dual CMYK config for higher throughput.",warn:true},
+  s80600:{ink:"UltraChrome GS3 Eco-Solvent",colors:"CMYK + LC + LM + LK + Orange + Red + White or Metallic Silver (10-color)",note:"Up to 98.2% PANTONE coverage. Premium color accuracy.",warn:true},
+  f2270:{ink:"UltraChrome DG2",colors:"CMYK + White",note:"Hybrid DTG + DTF. NOT for high-volume roll DTF — use Audley roll-to-roll instead.",warn:true},
+  cjv330:{ink:"SB54 (sublimation) or SS21/SS22 (eco-solvent)",colors:"CMYK + extras depending on config",note:"Dual ink system — confirm configuration before ordering ink.",warn:true},
+  jv330:{ink:"SB54 (sublimation) or SS21/SS22 (eco-solvent)",colors:"CMYK",note:"Print-only. Confirm configuration before ordering ink.",warn:true},
+  ts55:{ink:"Mimaki SB54 Sublimation Ink",colors:"CMYK sublimation",note:"Dye-sub only. For soft signage, fabric, sportswear, polyester.",warn:true},
+  ujf3042:{ink:"Mimaki UV Ink",colors:"CMYK + White + optional Varnish",note:"UV flatbed — compact. Phone cases, promo products.",warn:true},
+  "audley-dtf-entry":{ink:"Audley DTF Ink",colors:"CMYK + White",note:"Entry-level DTF. Requires powder shaker/dryer + heat press.",warn:true},
+  "audley-dtf-mid":{ink:"Audley DTF Ink",colors:"CMYK + White",note:"Mid-range DTF — 2× i3200 heads. Requires powder shaker/dryer + heat press.",warn:true},
+  "audley-2513":{ink:"Audley UV Ink (Ricoh Gen6)",colors:"CMYK + White + Varnish",note:"UV flatbed only. UV ink NOT compatible with DTF or eco-solvent printers.",warn:true},
+  "audley-9060":{ink:"Audley UV Ink (Epson i3200-U1)",colors:"CMYK + White + Varnish",note:"UV flatbed only. Vision positioning for irregular shapes.",warn:true},
+  "audley-uvdtf-24":{ink:"Audley UV Ink (Epson i3200-U1)",colors:"CMYK + White + Varnish",note:"UV DTF — NO heat press needed. Hand peel application only. Heat will damage transfers.",warn:true},
+  "audley-uvdtf-13":{ink:"Audley UV Ink",colors:"CMYK + White + Varnish",note:"Entry UV DTF. NO heat press needed. Hand peel only.",warn:true}
+};
+
+var ROUTE={
+  "sales-new":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true},
+  "sales-quote":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true},
+  "sales-demo":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true},
+  "sales-finance":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true},
+  "service-repair":{name:"Joao De Souza",role:"Lead Service Technician",email:"joao@vibrantprintsolutions.com",phone:"(702) 335-9361",av:"JD",avc:"av-amber",also:false},
+  "service-trouble":{name:"Joao De Souza",role:"Lead Service Technician",email:"joao@vibrantprintsolutions.com",phone:"(702) 335-9361",av:"JD",avc:"av-amber",also:false},
+  "service-maint":{name:"Joao De Souza",role:"Lead Service Technician",email:"joao@vibrantprintsolutions.com",phone:"(702) 335-9361",av:"JD",avc:"av-amber",also:false},
+  "color-icc":{name:"Alex Rodriguez",role:"Color Management / Software",email:"alex@vibrantprintsolutions.com",phone:"(702) 430-2330",av:"AR",avc:"av-green",also:false},
+  "color-rip":{name:"Alex Rodriguez",role:"Color Management / Software",email:"alex@vibrantprintsolutions.com",phone:"(702) 430-2330",av:"AR",avc:"av-green",also:false},
+  "color-design":{name:"Alex Rodriguez",role:"Color Management / Software",email:"alex@vibrantprintsolutions.com",phone:"(702) 430-2330",av:"AR",avc:"av-green",also:false},
+  "ink-order":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true},
+  "media-order":{name:"Sierra Walker",role:"COO / Sales",email:"sierra@vibrantprintsolutions.com",phone:"(725) 279-9730",av:"SW",avc:"av-orange",also:true}
+};
+
+var APPS=[
+  {cat:"eco-solvent",name:"Vehicle wraps",rec:"Roland TrueVIS VG4 (print/cut)",alt:"Epson S40600 + separate cutter"},
+  {cat:"eco-solvent",name:"Outdoor signage / banners",rec:"Roland TrueVIS VG4",alt:"Epson S40600"},
+  {cat:"eco-solvent",name:"High-volume production",rec:"Roland XG-640",alt:"Epson S60600"},
+  {cat:"eco-solvent",name:"Premium color accuracy",rec:"Epson SureColor S80600",alt:"Roland VG4"},
+  {cat:"dtf",name:"DTF apparel — budget",rec:"Audley DTF Entry (~$7,499)",alt:""},
+  {cat:"dtf",name:"DTF apparel — professional",rec:"Roland TrueVIS TY-300i",alt:"Audley DTF Mid-Range (~$12,999)"},
+  {cat:"dtf",name:"DTG + DTF hybrid",rec:"Epson SureColor F2270",alt:""},
+  {cat:"dtf",name:"Embroidery",rec:"BAi Embroidery Machine",alt:""},
+  {cat:"uv",name:"UV flatbed — 4\u2019\u00d78\u2019 rigid panels",rec:"Audley 2513 UV Flatbed ($48,999)",alt:"Epson V7000"},
+  {cat:"uv",name:"UV flatbed — compact / promo",rec:"Audley 9060 UV Flatbed ($21,999)",alt:"Mimaki UJF-3042 MkII e"},
+  {cat:"uv",name:"UV DTF — tumblers / hard goods",rec:'Audley 8073-3 24" UV DTF (~$18,999)',alt:'Audley 13" XP600 ($6,599) for entry'},
+  {cat:"sub",name:"Dye-sublimation",rec:"Mimaki TS55-1800",alt:"Epson F-Series"},
+  {cat:"finishing",name:"Contour cutting — vinyl",rec:"Summa S2 T Series",alt:""},
+  {cat:"finishing",name:"Rigid flatbed cutting",rec:"Summa F1612 Flatbed Cutter",alt:""},
+  {cat:"finishing",name:"Heat pressing — professional",rec:"Hotronix Fusion IQ ($2,850)",alt:"Hotronix Dual Air Fusion ($8,550)"},
+  {cat:"finishing",name:"Heat pressing — entry",rec:"Hotronix MAXX 250 ($850)",alt:""},
+  {cat:"finishing",name:"Hat / cap pressing",rec:"Hotronix 360 IQ Hat Press ($2,050)",alt:""},
+  {cat:"finishing",name:"Lamination (solvent prints)",rec:"Mimaki LA-160W",alt:""},
+  {cat:"finishing",name:"Garment pre-treatment (DTG)",rec:"Lawson Pre-Treat Machine",alt:""}
+];
+
+var SPECS={
+  "vg4-540":{name:"Roland TrueVIS VG4-540",type:"Print / Cut (integrated)",width:'54"',ink:"TR3 Eco-Solvent",msrp:"~$13,495",launched:"April 7, 2026",best:"Vehicle wraps, decals, banners, signage, all-around use",needs:[],url:"https://vibrantprintsolutions.com/collections/printer/print-cut/roland-pc/",rec:true,note:"Primary eco-solvent recommendation. GREENGUARD Gold certified."},
+  "vg4-640":{name:"Roland TrueVIS VG4-640",type:"Print / Cut (integrated)",width:'64"',ink:"TR3 Eco-Solvent",msrp:"~$15,495",launched:"April 7, 2026",best:"Vehicle wraps, decals, banners, signage, all-around use",needs:[],url:"https://vibrantprintsolutions.com/collections/printer/print-cut/roland-pc/",rec:true,note:"Primary eco-solvent recommendation. GREENGUARD Gold certified."},
+  "xg640":{name:"Roland TrueVIS XG-640",type:"Print / Cut (integrated)",width:'64"',ink:"TR3 Eco-Solvent",msrp:"~$22,995 (promo ~$19,995)",launched:"May 27, 2025",best:"High-volume production, fleet wraps, wholesale print operations",needs:[],url:"https://vibrantprintsolutions.com/product/roland-truevis-xg-640/",rec:false,note:"Roland's fastest eco-solvent. Do NOT recommend to startups."},
+  "xp640":{name:"Roland TrueVIS XP-640",type:"Print Only",width:'64"',ink:"TH Ink (NOT TR3)",msrp:"Contact sales",launched:"",best:"Shops with existing cutters wanting dedicated high-speed print",needs:["Separate cutter required"],url:"https://vibrantprintsolutions.com/product/roland-truevis-xp-640/",rec:false,note:"TH ink only — not interchangeable with TR3."},
+  "ap640":{name:"Roland TrueVIS AP-640",type:"Print Only (Latex)",width:'64"',ink:"TrueVIS Latex Ink",msrp:"$12,645",launched:"",best:"Indoor displays, fabric graphics, textile banners, eco-conscious customers",needs:["Separate cutter if cutting needed"],url:"https://vibrantprintsolutions.com/product/roland-truevis-ap-640-latex-printer/",rec:false,note:"Water-based latex, low VOC. No lamination needed for many indoor uses."},
+  "ty300i":{name:"Roland TrueVIS TY-300i",type:"DTF Roll-to-Roll",width:'13"',ink:"S-PG / S-PG2 DTF Series",msrp:"Contact sales",launched:"",best:"Professional DTF apparel decoration",needs:["Powder shaker / dryer","Heat press"],url:"https://vibrantprintsolutions.com/product/roland-truevis-ty-300i/",rec:true,note:"Premium DTF — Roland quality and support."},
+  "by20":{name:"Roland BY-20",type:"DTF (compact)",width:"Compact roll",ink:"S-PG / S-PG2 DTF Series",msrp:"Contact sales",launched:"",best:"Compact DTF apparel decoration",needs:["Powder shaker / dryer","Heat press"],url:"https://vibrantprintsolutions.com/brand/roland/",rec:false,note:""},
+  "s40600":{name:"Epson SureColor S40600",type:"Print Only",width:'64"',ink:"UltraChrome GS3 Eco-Solvent",msrp:"$16,595 (Print/Cut Edition ~$20,495)",launched:"",best:"Budget sign shops, banners, outdoor signage, vehicle graphics",needs:["Separate cutter required","Laminator recommended"],url:"https://vibrantprintsolutions.com/product/epson-surecolor-s40600/",rec:false,note:"Also available as Print/Cut Edition with Graphtec cutter + ONYX."},
+  "s60600":{name:"Epson SureColor S60600",type:"Print Only (dual CMYK)",width:'64"',ink:"UltraChrome GS3 Eco-Solvent",msrp:"$23,895 (VPS ~$21,895)",launched:"",best:"Higher-volume sign shops needing more throughput",needs:["Separate cutter required","Laminator recommended"],url:"https://vibrantprintsolutions.com/product/epson-surecolor-s60600/",rec:false,note:"Dual CMYK for more speed."},
+  "s80600":{name:"Epson SureColor S80600",type:"Print Only (10-color)",width:'64"',ink:"UltraChrome GS3 Eco-Solvent",msrp:"$25,945 (rebates available)",launched:"",best:"Premium wraps, brand-critical color matching, art reproduction",needs:["Separate cutter required","Laminator recommended"],url:"https://vibrantprintsolutions.com/brand/epson/",rec:false,note:"Up to 98.2% PANTONE coverage."},
+  "f2270":{name:"Epson SureColor F2270",type:"Flatbed hybrid (DTG + DTF)",width:'16" platen',ink:"UltraChrome DG2",msrp:"$18,595 (rebates available)",launched:"",best:"Shops wanting one machine for DTG AND DTF",needs:["Heat press","Pre-treater for dark garments (DTG)"],url:"https://vibrantprintsolutions.com/product/epson-surecolor-f2270-standard-edition-printer/",rec:false,note:"NOT for high-volume roll DTF — use Audley roll-to-roll instead."},
+  "cjv330-130":{name:"Mimaki CJV330-130",type:"Print / Cut (integrated)",width:'54"',ink:"SB54 (sublimation) or SS21/SS22 (eco-solvent)",msrp:"Contact sales",launched:"",best:"Eco-solvent print/cut, vinyl graphics",needs:[],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:false,note:"Recommend Roland VG4 first per brand preference policy."},
+  "cjv330-160":{name:"Mimaki CJV330-160",type:"Print / Cut (integrated)",width:'64"',ink:"SB54 (sublimation) or SS21/SS22 (eco-solvent)",msrp:"Contact sales",launched:"",best:"Eco-solvent print/cut, vinyl graphics",needs:[],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:false,note:"Recommend Roland VG4 first per brand preference policy."},
+  "jv330-130":{name:"Mimaki JV330-130",type:"Print Only",width:'54"',ink:"Eco-solvent / sublimation options",msrp:"Contact sales",launched:"",best:"Print-only eco-solvent or sublimation",needs:["Separate cutter required"],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:false,note:""},
+  "jv330-160":{name:"Mimaki JV330-160",type:"Print Only",width:'64"',ink:"Eco-solvent / sublimation options",msrp:"Contact sales",launched:"",best:"Print-only eco-solvent or sublimation",needs:["Separate cutter required"],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:false,note:""},
+  "ts55":{name:"Mimaki TS55-1800",type:"Dye-Sublimation",width:'74"',ink:"Mimaki SB54 Sublimation Ink",msrp:"Contact sales",launched:"",best:"Soft signage, fabric banners, sportswear, polyester textiles",needs:[],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:true,note:"Primary dye-sub recommendation."},
+  "ujf3042":{name:"Mimaki UJF-3042 MkII e",type:"UV Flatbed (compact)",width:"A3 format",ink:"Mimaki UV Ink (CMYK + White + Varnish)",msrp:"Contact sales",launched:"",best:"Phone cases, promotional products, personalized items",needs:[],url:"https://vibrantprintsolutions.com/brand/mimaki/",rec:false,note:""},
+  "aud-dtf-entry":{name:"Audley DTF Entry (i3200)",type:"DTF Roll-to-Roll",width:"Roll",ink:"Audley DTF Ink (CMYK + White)",msrp:"~$7,499",launched:"",best:"Entry-level DTF apparel shops",needs:["Powder shaker / dryer","Heat press"],url:"https://vibrantprintsolutions.com/brand/audley/",rec:true,note:"Budget-first DTF recommendation per VPS brand preference."},
+  "aud-dtf-mid":{name:"Audley DTF Mid-Range",type:"DTF Roll-to-Roll (2\u00d7 i3200)",width:"Roll",ink:"Audley DTF Ink (CMYK + White)",msrp:"~$12,999",launched:"",best:"Mid-volume DTF shops stepping up from entry level",needs:["Powder shaker / dryer","Heat press"],url:"https://vibrantprintsolutions.com/brand/audley/",rec:false,note:""},
+  "aud-2513":{name:"Audley 2513 UV Flatbed (4-head)",type:"UV Flatbed",width:'98" \u00d7 51" print area',ink:"Audley UV Ink — Ricoh Gen6 (CMYK + White + Varnish)",msrp:"$48,999",launched:"",best:"Full 4\u2019\u00d78\u2019 rigid panels, foam board, ACM, acrylic, wood, glass",needs:[],url:"https://vibrantprintsolutions.com/product/audley-2513-uv-flatbed-printer-4head/",rec:true,note:"Primary 4\u2019\u00d78\u2019 UV flatbed recommendation."},
+  "aud-9060":{name:"Audley 9060 UV Flatbed",type:"UV Flatbed (vision positioning)",width:'35" \u00d7 24" print area',ink:"Audley UV Ink — 3\u00d7 Epson i3200-U1 (CMYK + White + Varnish)",msrp:"$21,999",launched:"",best:"Rigid signage, promo products, cylindrical / 3D objects, irregular shapes",needs:[],url:"https://vibrantprintsolutions.com/product/audley-9060-uv-flatbed-vision-positioning/",rec:true,note:"Vision positioning for irregular and cylindrical items."},
+  "aud-uvdtf-24":{name:'Audley 8073-3 24" UV DTF',type:"UV DTF (print + laminate)",width:'24"',ink:"Audley UV Ink — 3\u00d7 Epson i3200-U1 (CMYK + White + Varnish)",msrp:"~$18,999",launched:"",best:"UV DTF transfers for tumblers, drinkware, phone cases, hard goods",needs:[],url:"https://vibrantprintsolutions.com/product/audley-8073-3-24-uv-dtf-printer/",rec:true,note:"NO heat press needed — hand peel application only. Heat will damage UV DTF transfers."},
+  "aud-uvdtf-13":{name:'Audley 13" UV DTF (XP600)',type:"UV DTF (compact)",width:'13" (A3)',ink:"Audley UV Ink (CMYK + White + Varnish)",msrp:"$6,599",launched:"",best:"Entry UV DTF, cup wraps, small promo items, startups testing UV DTF",needs:[],url:"https://vibrantprintsolutions.com/product/audley-13-3-head-xp600-premium-uv-dtf-printer/",rec:false,note:"NO heat press needed — hand peel application only."}
+};
+
+function vpsTab(id){
+  var ids=['ink','route','app','spec'];
+  document.querySelectorAll('#vps-dash .tab').forEach(function(t,i){t.classList.toggle('active',ids[i]===id)});
+  document.querySelectorAll('#vps-dash .panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('vps-panel-'+id).classList.add('active');
+}
+
+function vpsInk(){
+  var v=document.getElementById('vps-ink-sel').value;
+  var el=document.getElementById('vps-ink-result');
+  if(!v){el.innerHTML='';return;}
+  var d=INK[v];
+  if(!d){el.innerHTML='<div class="rcard"><div class="rsub">Contact sales for ink details.</div></div>';return;}
+  el.innerHTML='<div class="rcard">'
+    +'<div class="rlabel">Approved ink</div>'
+    +'<div class="rvalue">'+d.ink+'</div>'
+    +'<div class="rsub" style="margin-top:4px">'+d.colors+'</div>'
+    +'<hr class="rdivider">'
+    +'<div class="rlabel">Notes</div>'
+    +'<div class="rsub">'+d.note+'</div>'
+    +(d.warn?'<div class="tag tag-warn" style="display:block;margin-top:10px">&#9888; Third-party ink voids manufacturer warranty</div>':'')
+    +'</div>';
+}
+
+function vpsRoute(){
+  var v=document.getElementById('vps-route-sel').value;
+  var el=document.getElementById('vps-route-result');
+  if(!v){el.innerHTML='';return;}
+  var d=ROUTE[v];
+  if(!d){el.innerHTML='';return;}
+  var h='<div class="tcard">'
+    +'<div class="crow"><div class="avatar '+d.avc+'">'+d.av+'</div>'
+    +'<div><div class="cname">'+d.name+'</div><div class="crole">'+d.role+'</div></div></div>'
+    +'<div class="cdetail"><a class="clink" href="mailto:'+d.email+'">'+d.email+'</a></div>'
+    +'<div class="cdetail" style="margin-top:4px">'+d.phone+'</div>'
+    +'</div>';
+  if(d.also){
+    h+='<div class="also-label">Also available</div>'
+     +'<div class="tcard">'
+     +'<div class="crow"><div class="avatar av-blue">TW</div>'
+     +'<div><div class="cname">Thomas Walker</div><div class="crole">Sales &amp; Service Manager</div></div></div>'
+     +'<div class="cdetail"><a class="clink" href="mailto:thomas@vibrantprintsolutions.com">thomas@vibrantprintsolutions.com</a></div>'
+     +'<div class="cdetail" style="margin-top:4px">(702) 771-3302</div>'
+     +'</div>';
+  }
+  el.innerHTML=h;
+}
+
+var currentAppCat='all';
+function vpsAppFilter(cat,btn){
+  currentAppCat=cat;
+  document.querySelectorAll('#vps-app-filters .fbtn').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  renderApps();
+}
+function renderApps(){
+  var items=currentAppCat==='all'?APPS:APPS.filter(function(a){return a.cat===currentAppCat});
+  document.getElementById('vps-app-list').innerHTML=items.map(function(a){
+    return '<div class="app-row"><div class="adot"></div><div style="flex:1">'
+      +'<div class="aname">'+a.name+'</div>'
+      +'<div class="arec">'+a.rec+'</div>'
+      +(a.alt?'<div class="aalt">Alt: '+a.alt+'</div>':'')
+      +'</div></div>';
+  }).join('');
+}
+renderApps();
+
+function vpsSpec(){
+  var v=document.getElementById('vps-spec-sel').value;
+  var el=document.getElementById('vps-spec-result');
+  if(!v){el.innerHTML='';return;}
+  var d=SPECS[v];
+  if(!d){el.innerHTML='<div class="rcard"><div class="rsub">Contact sales for specifications.</div></div>';return;}
+  var needsHtml=d.needs.length
+    ?d.needs.map(function(n){return '<span class="tag tag-danger">'+n+'</span>'}).join('')
+    :'<span class="tag tag-success">No additional equipment required</span>';
+  var launched=d.launched?'<div class="scell"><div class="rlabel">Launched</div><div class="rvalue">'+d.launched+'</div></div>':'';
+  el.innerHTML='<div class="rcard">'
+    +'<div class="spec-header">'
+    +'<div><div class="rvalue" style="font-size:15px">'+d.name+'</div><div class="rsub" style="margin-top:3px">'+d.type+'</div></div>'
+    +(d.rec?'<span class="tag tag-accent" style="margin-top:0;flex-shrink:0">VPS recommended</span>':'')
+    +'</div>'
+    +'<div class="spec-grid">'
+    +'<div class="scell"><div class="rlabel">Print width</div><div class="rvalue">'+d.width+'</div></div>'
+    +'<div class="scell"><div class="rlabel">MSRP</div><div class="rvalue">'+d.msrp+'</div></div>'
+    +'<div class="scell" style="grid-column:1/-1"><div class="rlabel">Ink</div><div class="rvalue" style="font-size:13px;font-weight:500">'+d.ink+'</div></div>'
+    +'<div class="scell" style="grid-column:1/-1"><div class="rlabel">Best for</div><div class="rsub">'+d.best+'</div></div>'
+    +launched
+    +'</div>'
+    +'<hr class="rdivider">'
+    +'<div class="rlabel">Complementary equipment needed</div>'
+    +'<div style="margin-top:6px">'+needsHtml+'</div>'
+    +(d.note?'<hr class="rdivider"><div class="rlabel">Notes</div><div class="rsub">'+d.note+'</div>':'')
+    +'<hr class="rdivider">'
+    +'<a class="vpslink" href="'+d.url+'" target="_blank" rel="noopener">View on VPS website</a>'
+    +'</div>';
+}
+
+window.vpsTab=vpsTab;
+window.vpsInk=vpsInk;
+window.vpsRoute=vpsRoute;
+window.vpsAppFilter=vpsAppFilter;
+window.vpsSpec=vpsSpec;
+
+})();
+</script>
